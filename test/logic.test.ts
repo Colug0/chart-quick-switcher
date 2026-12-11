@@ -171,6 +171,16 @@ describe('planTap, edge cases', () => {
     expect(planTap(config({ areas: 1 }), charts([]), 1, null)).toBeNull()
   })
 
+  it('keeps the remembered charts when the active area was removed', () => {
+    const fewer = config({ areas: 1 })
+    expect(planTap(fewer, charts(['harbour']), 0, ['osm'])).toMatchObject({ show: ['sea'], restore: ['osm'] })
+    expect(planTap(fewer, charts(['sea', 'harbour']), 0, ['osm'])).toEqual({
+      show: ['osm'],
+      hide: ['sea', 'harbour'],
+      restore: null
+    })
+  })
+
   it('treats two areas with the same chart as one', () => {
     const same = config({ tiles: [{ chartId: 'sea' }, { chartId: 'sea' }] })
     expect(planTap(same, charts(['sea']), 1, ['osm'])).toEqual({ show: ['osm'], hide: ['sea'], restore: null })
