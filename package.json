@@ -42,7 +42,8 @@
     "displayName": "Chart Quick Switcher",
     "recommends": [
       "@signalk/freeboard-sk"
-    ]
+    ],
+    "appIcon": "./public/icon.svg"
   },
   "homepage": "https://github.com/Colug0/chart-quick-switcher#readme",
   "bugs": {
