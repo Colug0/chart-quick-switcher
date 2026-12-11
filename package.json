@@ -1,6 +1,6 @@
 {
   "name": "chart-quick-switcher",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Freeboard-SK widget: switch charts with one tap",
   "type": "module",
   "main": "dist/index.js",
