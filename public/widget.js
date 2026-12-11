@@ -1,5 +1,6 @@
 import { connectPlotterBus } from './bus.js'
 import { describeTiles, normalizeConfig, planTap } from './logic.js'
+import { SYMBOLS } from './symbols.js'
 
 const LONG_PRESS_MS = 600
 const root = document.getElementById('root')
@@ -57,7 +58,18 @@ function render() {
         b.classList.add('empty')
         b.textContent = config.areas === 1 ? 'Hold to set up' : '+'
       } else {
-        b.textContent = t.letter
+        if (t.icon && SYMBOLS[t.icon]) {
+          b.classList.add('with-symbol')
+          const sym = document.createElement('span')
+          sym.className = 'symbol'
+          // Markup from our own symbols.js, never from user input.
+          sym.innerHTML = SYMBOLS[t.icon].svg
+          b.append(sym)
+          if (t.letter) b.append(labelSpan(t.letter))
+        } else {
+          b.append(labelSpan(t.letter))
+          b.classList.toggle('long', [...t.letter].length > 2)
+        }
         b.classList.toggle('active', t.active)
         b.classList.toggle('missing', t.missing)
       }
@@ -68,6 +80,13 @@ function render() {
       return b
     })
   )
+}
+
+function labelSpan(text) {
+  const span = document.createElement('span')
+  span.className = 'label'
+  span.textContent = text
+  return span
 }
 
 async function tap(index) {

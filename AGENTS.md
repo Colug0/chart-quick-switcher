@@ -10,6 +10,7 @@ A Signal K server plugin that adds a Plotter Extensions widget to Freeboard-SK: 
 | `src/index.ts` | plugin entry: registers the manifest as a read-only resource, mounts `public/` |
 | `src/assets.ts` | serves the files of `public/` under `/plotterext/chart-quick-switcher/` |
 | `public/logic.js` | the switching rules, pure (no DOM, no bus); tested in `test/logic.test.ts` |
+| `public/symbols.js` | the symbols an area can show, as inline SVG |
 | `public/bus.js` | minimal client for the Plotter Extensions message bus |
 | `public/widget.*` | the widget page |
 | `public/config.*` | the configuration panel |
@@ -27,7 +28,8 @@ All checks must pass before a pull request.
 
 ## Invariants
 
-- The instance state keys `areas`, `mode`, `select`, `tiles[].chartId|letter|color` and `restore` are stored by users; renaming or reshaping them needs a migration in `normalizeConfig`.
+- The instance state keys `areas`, `mode`, `select`, `tiles[].chartId|letter|icon|color` and `restore` are stored by users; renaming or reshaping them needs a migration in `normalizeConfig`. `letter` holds the label (up to 4 characters) under its first name.
+- Symbols are neutral outline SVGs drawn in `public/symbols.js`, in the area's colour. No brand logos.
 - Areas show the real state of their chart (from `chart.list` and `chart.**` events), never a state of their own.
 - `mode: 'exclusive'` turns off every chart except those of the active areas. `restore` holds the charts that were on before the first area turned on and is put back when the last active area is tapped off.
 - Show before hide when switching, so the chart never goes blank in between.

@@ -36,20 +36,71 @@ fieldset > label {
 
 .tile-row {
   display: grid;
-  grid-template-columns: 2.2em 1fr 3.2em 2.6em auto;
+  grid-template-columns: 3em 1fr 4.2em 2.6em auto;
   gap: 6px;
   align-items: center;
   margin-bottom: 6px;
 }
 
 .preview {
-  width: 2.2em;
-  height: 2.2em;
+  width: 3em;
+  height: 2.6em;
   border-radius: 6px;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   color: #fff;
   font-weight: 700;
+  line-height: 1;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.preview svg {
+  display: block;
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.preview.with-symbol span:last-child:not(:first-child) {
+  font-size: 10px;
+}
+
+.tile-block {
+  margin-bottom: 10px;
+}
+
+.tile-block .tile-row {
+  margin-bottom: 4px;
+}
+
+.symbol-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-left: calc(3em + 6px);
+}
+
+.symbol-option {
+  width: 2.2em;
+  height: 2.2em;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+}
+
+.symbol-option svg {
+  width: 18px;
+  height: 18px;
+}
+
+.symbol-option[aria-pressed='true'] {
+  outline: 2px solid AccentColor;
+  outline-offset: 1px;
 }
 
 select,
@@ -61,7 +112,6 @@ input[type='text'] {
 
 input[type='text'] {
   text-align: center;
-  text-transform: uppercase;
 }
 
 input[type='color'] {
