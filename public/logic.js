@@ -114,7 +114,9 @@ export function planTap(config, charts, index, restore) {
   } else if (tile.active && config.select === 'many') {
     next = without(visible, target)
   } else {
-    if (activeCharts.size === 0) nextRestore = [...visible]
+    // Keep a state already remembered: no area may look active only because
+    // its area was removed or its chart was switched off elsewhere.
+    if (activeCharts.size === 0 && !nextRestore) nextRestore = [...visible]
     const keep = config.select === 'one' ? new Set([target]) : new Set([...othersActive, target])
     if (config.mode === 'exclusive') {
       next = keep
