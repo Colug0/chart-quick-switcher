@@ -40,15 +40,21 @@ form.addEventListener('change', (e) => {
 })
 
 form.addEventListener('input', (e) => {
-  const t = e.target
-  if (t.dataset.field !== 'letter') return
+  // While an input method composes, the text is not final; cutting it would
+  // cancel or change the composition. compositionend applies it instead.
+  if (!e.isComposing) applyLabel(e.target)
+})
+form.addEventListener('compositionend', (e) => applyLabel(e.target))
+
+function applyLabel(t) {
+  if (!(t instanceof HTMLInputElement) || t.dataset.field !== 'letter') return
   const label = cleanLabel(t.value)
   config.tiles[t.dataset.i].letter = label
   // Cut what will not be saved, so the field shows what reopening will show.
   // Only a cut: trimming here would swallow a space typed between letters.
   if (graphemes(t.value.trim()).length > MAX_LABEL) t.value = label ?? ''
   save(false)
-})
+}
 
 form.addEventListener('click', (e) => {
   const t = e.target
@@ -58,8 +64,15 @@ form.addEventListener('click', (e) => {
     config.tiles[button.dataset.i].color = null
     save()
   } else if (button.dataset.field === 'icon') {
-    config.tiles[button.dataset.i].icon = button.dataset.icon || null
-    save()
+    const i = button.dataset.i
+    config.tiles[i].icon = button.dataset.icon || null
+    // Update in place: re-rendering would drop the focus of a keyboard user.
+    for (const b of form.querySelectorAll(`button[data-field="icon"][data-i="${i}"]`)) {
+      b.setAttribute('aria-pressed', String(b === button))
+    }
+    const letter = form.querySelector(`input[data-field="letter"][data-i="${i}"]`)
+    if (letter) letter.placeholder = config.tiles[i].icon ? '' : autoLetter(chartName(config.tiles[i].chartId) ?? '')
+    save(false)
   }
 })
 
