@@ -46,21 +46,48 @@ body {
   font: inherit;
   font-weight: 700;
   line-height: 1;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
   cursor: pointer;
   padding: 0;
   touch-action: manipulation;
+  --size: 24px;
+  --long: 13px;
+  --icon: 20px;
+  --small: 11px;
 }
 
 .card.n1 .tile {
-  font-size: 52px;
+  --size: 52px;
+  --long: 30px;
+  --icon: 44px;
+  --small: 15px;
 }
 .card.n2 .tile {
-  font-size: 32px;
+  --size: 32px;
+  --long: 18px;
+  --icon: 28px;
+  --small: 12px;
 }
-.card.n4 .tile {
-  font-size: 24px;
+
+.tile .label {
+  font-size: var(--size);
+  white-space: nowrap;
+}
+.tile.long .label {
+  font-size: var(--long);
+}
+.tile.with-symbol .label {
+  font-size: var(--small);
+}
+.tile .symbol svg {
+  display: block;
+  width: var(--icon);
+  height: var(--icon);
 }
 
 .tile.active {

@@ -2,7 +2,7 @@
 
 A widget for [Freeboard-SK](https://github.com/SignalK/freeboard-sk) that switches charts with one tap. Put it on the chart, give each of its areas a chart, and tap an area to bring that chart up.
 
-- 1, 2 or 4 areas in one widget tile. Each area shows a letter on a coloured background; hover over it to see the chart's name.
+- 1, 2 or 4 areas in one widget tile. Each area shows a short label, optionally under a symbol (satellite, nautical chart, map, globe, weather, sea), in its own colour; hover over it to see the chart's name.
 - An area is lit while its chart is on, whoever switched it.
 - **Other charts:** *Leave on* only switches the widget's own charts. *Turn off* turns off every chart except those of the active areas.
 - **Areas active:** *One at a time* turns the other areas' charts off. *Several* toggles each area by itself.
@@ -24,7 +24,7 @@ Install **chart-quick-switcher** from the Signal K App Store, then enable it und
 2. Press and hold the new widget to open its settings:
    - **Areas:** 1, 2 or 4.
    - **Other charts** and **Areas active:** see above.
-   - For each area a chart, and optionally a letter (one or two characters) and a colour. Without them the widget uses the first letter of the chart's name and a colour per area.
+   - For each area a chart, and optionally a label (up to four characters, such as `Esri` or `Nav`), a symbol and a colour. Without a label and symbol the widget shows the first letter of the chart's name; without a colour it picks one per area.
 3. Tap an area to switch.
 
 The settings are saved with your Freeboard-SK user settings. To remove the widget, press and hold it and choose *Remove*.

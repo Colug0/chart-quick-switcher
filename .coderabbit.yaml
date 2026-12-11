@@ -40,13 +40,16 @@ reviews:
 
         ## Invariants (AGENTS.md)
 
-        - Instance state keys (areas, mode, select, tiles, restore) are stored
+        - Instance state keys (areas, mode, select, tiles with chartId, letter,
+          icon, color, and restore) are stored
           by users; changing their shape needs a migration in normalizeConfig.
         - Areas show the real chart state from chart.list and chart.** events.
         - Exclusive mode keeps only the charts of active areas; tapping the last
           active area off restores the charts remembered in `restore`.
         - Show before hide when switching charts.
         - Assets are served outside /plugins and only by plain file name.
+        - Area symbols are neutral outline SVGs from public/symbols.js; no
+          brand logos.
 
         ## Never in the repository
 

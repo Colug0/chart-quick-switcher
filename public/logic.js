@@ -2,9 +2,27 @@
 // on their own. Charts come from the host's `chart.list`:
 // { id, name, visible }.
 
+import { SYMBOL_IDS } from './symbols.js'
+
 export const AREA_COUNTS = [1, 2, 4]
 export const MAX_AREAS = 4
+/** Fits under a symbol in one of four areas at 11 px. */
+export const MAX_LABEL = 4
 export const PALETTE = ['#1e88e5', '#e53935', '#43a047', '#fb8c00']
+
+const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null
+
+/** The characters as the user sees them: "é" from e and a combining accent is one. */
+export function graphemes(text) {
+  return segmenter ? Array.from(segmenter.segment(text), (s) => s.segment) : [...text]
+}
+
+/** At most MAX_LABEL characters, counted as the user sees them. */
+export function cleanLabel(value) {
+  if (typeof value !== 'string') return null
+  const chars = graphemes(value.trim()).slice(0, MAX_LABEL).join('')
+  return chars || null
+}
 
 /**
  * A complete configuration from whatever the instance state holds.
@@ -19,7 +37,9 @@ export function normalizeConfig(raw) {
     const t = Array.isArray(c.tiles) && c.tiles[i] && typeof c.tiles[i] === 'object' ? c.tiles[i] : {}
     tiles.push({
       chartId: typeof t.chartId === 'string' && t.chartId ? t.chartId : null,
-      letter: typeof t.letter === 'string' && t.letter.trim() ? t.letter.trim().slice(0, 2) : null,
+      // `letter` is the label, kept under its first name so stored settings stay valid.
+      letter: cleanLabel(t.letter),
+      icon: SYMBOL_IDS.includes(t.icon) ? t.icon : null,
       color: typeof t.color === 'string' && /^#[0-9a-f]{6}$/i.test(t.color) ? t.color.toLowerCase() : null
     })
   }
@@ -41,7 +61,11 @@ export function autoColor(index) {
   return PALETTE[index % PALETTE.length]
 }
 
-/** What each shown area displays. An area is active while its chart is on. */
+/**
+ * What each shown area displays. An area is active while its chart is on.
+ * With a symbol the label is only what the user typed; without one it falls
+ * back to the chart's first letter.
+ */
 export function describeTiles(config, charts) {
   const byId = new Map(charts.map((c) => [c.id, c]))
   return config.tiles.slice(0, config.areas).map((t, index) => {
@@ -50,7 +74,8 @@ export function describeTiles(config, charts) {
       index,
       chartId: chart ? chart.id : null,
       name: chart ? chart.name : t.chartId ? 'Chart not available' : 'No chart chosen',
-      letter: t.letter ?? (chart ? autoLetter(chart.name) : '–'),
+      icon: t.icon,
+      letter: t.icon ? (t.letter ?? '') : (t.letter ?? (chart ? autoLetter(chart.name) : '–')),
       color: t.color ?? autoColor(index),
       active: !!chart && !!chart.visible,
       missing: !!t.chartId && !chart

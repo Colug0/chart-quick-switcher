@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { autoColor, autoLetter, describeTiles, normalizeConfig, planTap } from '../public/logic.js'
+import { autoColor, autoLetter, describeTiles, MAX_LABEL, normalizeConfig, planTap } from '../public/logic.js'
+import { SYMBOL_IDS, SYMBOLS } from '../public/symbols.js'
 
 type Chart = { id: string; name: string; visible: boolean }
 
@@ -20,18 +21,37 @@ describe('normalizeConfig', () => {
     const c = normalizeConfig(undefined)
     expect(c).toMatchObject({ areas: 1, mode: 'add', select: 'one' })
     expect(c.tiles).toHaveLength(4)
-    expect(c.tiles[0]).toEqual({ chartId: null, letter: null, color: null })
+    expect(c.tiles[0]).toEqual({ chartId: null, letter: null, icon: null, color: null })
   })
 
   it('drops values it does not know', () => {
-    const c = normalizeConfig({ areas: 3, mode: 'x', select: 'y', tiles: [{ chartId: '', letter: '  ', color: 'red' }] })
+    const c = normalizeConfig({
+      areas: 3,
+      mode: 'x',
+      select: 'y',
+      tiles: [{ chartId: '', letter: '  ', icon: 'google-logo', color: 'red' }]
+    })
     expect(c).toMatchObject({ areas: 1, mode: 'add', select: 'one' })
-    expect(c.tiles[0]).toEqual({ chartId: null, letter: null, color: null })
+    expect(c.tiles[0]).toEqual({ chartId: null, letter: null, icon: null, color: null })
   })
 
-  it('keeps at most two letters and a hex colour', () => {
-    const c = normalizeConfig({ tiles: [{ chartId: 'a', letter: ' Abc ', color: '#AABBCC' }] })
-    expect(c.tiles[0]).toEqual({ chartId: 'a', letter: 'Ab', color: '#aabbcc' })
+  it('keeps a label of at most four characters, a known symbol and a hex colour', () => {
+    expect(MAX_LABEL).toBe(4)
+    const c = normalizeConfig({ tiles: [{ chartId: 'a', letter: ' Esri Sat ', icon: 'satellite', color: '#AABBCC' }] })
+    expect(c.tiles[0]).toEqual({ chartId: 'a', letter: 'Esri', icon: 'satellite', color: '#aabbcc' })
+  })
+
+  it('counts characters as the user sees them', () => {
+    expect(normalizeConfig({ tiles: [{ letter: 'Öl⚓ab' }] }).tiles[0].letter).toBe('Öl⚓a')
+  })
+
+  it('counts a letter with a combining accent as one character', () => {
+    const e = 'é'
+    expect(normalizeConfig({ tiles: [{ letter: e.repeat(5) }] }).tiles[0].letter).toBe(e.repeat(4))
+  })
+
+  it('keeps a two-letter label stored before labels grew to four', () => {
+    expect(normalizeConfig({ tiles: [{ chartId: 'a', letter: 'Ab' }] }).tiles[0].letter).toBe('Ab')
   })
 })
 
@@ -59,6 +79,17 @@ describe('describeTiles', () => {
   it('marks an area whose chart is gone', () => {
     const [tile] = describeTiles(config({ tiles: [{ chartId: 'gone' }] }), charts([]))
     expect(tile).toMatchObject({ missing: true, chartId: null, active: false })
+  })
+
+  it('shows only the typed label under a symbol', () => {
+    const tiles = describeTiles(
+      config({ tiles: [{ chartId: 'sea', icon: 'satellite' }, { chartId: 'harbour', icon: 'nautical', letter: 'Nav' }] }),
+      charts([])
+    )
+    expect(tiles.map((t: { icon: string; letter: string }) => [t.icon, t.letter])).toEqual([
+      ['satellite', ''],
+      ['nautical', 'Nav']
+    ])
   })
 
   it('uses the letter and colour the user set', () => {
@@ -174,5 +205,18 @@ describe('planTap, edge cases', () => {
   it('treats two areas with the same chart as one', () => {
     const same = config({ tiles: [{ chartId: 'sea' }, { chartId: 'sea' }] })
     expect(planTap(same, charts(['sea']), 1, ['osm'])).toEqual({ show: ['osm'], hide: ['sea'], restore: null })
+  })
+})
+
+describe('symbols', () => {
+  it('draws every symbol as an outline in the area colour', () => {
+    expect(SYMBOL_IDS.length).toBeGreaterThan(3)
+    for (const id of SYMBOL_IDS) {
+      const { svg, title } = (SYMBOLS as Record<string, { svg: string; title: string }>)[id]!
+      expect(title).toBeTruthy()
+      expect(svg).toMatch(/^<svg viewBox="0 0 24 24"/)
+      expect(svg).toContain('stroke="currentColor"')
+      expect(svg).toContain('aria-hidden="true"')
+    }
   })
 })

@@ -1,5 +1,6 @@
 import { connectPlotterBus } from './bus.js'
-import { autoColor, autoLetter, normalizeConfig } from './logic.js'
+import { autoColor, autoLetter, cleanLabel, graphemes, MAX_LABEL, normalizeConfig } from './logic.js'
+import { SYMBOL_IDS, SYMBOLS } from './symbols.js'
 
 const form = document.getElementById('form')
 const tilesEl = document.getElementById('tiles')
@@ -39,17 +40,39 @@ form.addEventListener('change', (e) => {
 })
 
 form.addEventListener('input', (e) => {
-  const t = e.target
-  if (t.dataset.field !== 'letter') return
-  config.tiles[t.dataset.i].letter = t.value.trim().slice(0, 2).toUpperCase() || null
-  save(false)
+  // While an input method composes, the text is not final; cutting it would
+  // cancel or change the composition. compositionend applies it instead.
+  if (!e.isComposing) applyLabel(e.target)
 })
+form.addEventListener('compositionend', (e) => applyLabel(e.target))
+
+function applyLabel(t) {
+  if (!(t instanceof HTMLInputElement) || t.dataset.field !== 'letter') return
+  const label = cleanLabel(t.value)
+  config.tiles[t.dataset.i].letter = label
+  // Cut what will not be saved, so the field shows what reopening will show.
+  // Only a cut: trimming here would swallow a space typed between letters.
+  if (graphemes(t.value.trim()).length > MAX_LABEL) t.value = label ?? ''
+  save(false)
+}
 
 form.addEventListener('click', (e) => {
   const t = e.target
-  if (t instanceof HTMLButtonElement && t.dataset.field === 'autoColor') {
-    config.tiles[t.dataset.i].color = null
+  const button = t instanceof Element ? t.closest('button') : null
+  if (!button) return
+  if (button.dataset.field === 'autoColor') {
+    config.tiles[button.dataset.i].color = null
     save()
+  } else if (button.dataset.field === 'icon') {
+    const i = button.dataset.i
+    config.tiles[i].icon = button.dataset.icon || null
+    // Update in place: re-rendering would drop the focus of a keyboard user.
+    for (const b of form.querySelectorAll(`button[data-field="icon"][data-i="${i}"]`)) {
+      b.setAttribute('aria-pressed', String(b === button))
+    }
+    const letter = form.querySelector(`input[data-field="letter"][data-i="${i}"]`)
+    if (letter) letter.placeholder = config.tiles[i].icon ? '' : autoLetter(chartName(config.tiles[i].chartId) ?? '')
+    save(false)
   }
 })
 
@@ -93,12 +116,11 @@ function render() {
 
       const letter = document.createElement('input')
       letter.type = 'text'
-      letter.maxLength = 2
       letter.dataset.field = 'letter'
       letter.dataset.i = String(i)
       letter.value = tile.letter ?? ''
-      letter.placeholder = autoLetter(chartName(tile.chartId) ?? '')
-      letter.setAttribute('aria-label', `Letter of area ${i + 1}`)
+      letter.placeholder = tile.icon ? '' : autoLetter(chartName(tile.chartId) ?? '')
+      letter.setAttribute('aria-label', `Label of area ${i + 1}, up to ${MAX_LABEL} characters`)
 
       const color = document.createElement('input')
       color.type = 'color'
@@ -116,7 +138,29 @@ function render() {
       auto.disabled = tile.color === null
 
       row.append(preview, select, letter, color, auto)
-      return row
+
+      const symbols = document.createElement('div')
+      symbols.className = 'symbol-row'
+      symbols.setAttribute('role', 'group')
+      symbols.setAttribute('aria-label', `Symbol of area ${i + 1}`)
+      for (const id of ['', ...SYMBOL_IDS]) {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.dataset.field = 'icon'
+        b.dataset.i = String(i)
+        b.dataset.icon = id
+        b.className = 'symbol-option'
+        b.title = id ? SYMBOLS[id].title : 'No symbol'
+        b.setAttribute('aria-pressed', String((tile.icon ?? '') === id))
+        if (id) b.innerHTML = SYMBOLS[id].svg
+        else b.textContent = 'Aa'
+        symbols.append(b)
+      }
+
+      const block = document.createElement('div')
+      block.className = 'tile-block'
+      block.append(row, symbols)
+      return block
     })
   )
   updatePreviews()
@@ -127,6 +171,17 @@ function updatePreviews() {
     const i = Number(el.dataset.preview)
     const tile = config.tiles[i]
     el.style.background = tile.color ?? autoColor(i)
-    el.textContent = tile.letter ?? (tile.chartId ? autoLetter(chartName(tile.chartId) ?? '') : '–')
+    el.classList.toggle('with-symbol', !!tile.icon)
+    const label = document.createElement('span')
+    label.textContent = tile.icon
+      ? (tile.letter ?? '')
+      : (tile.letter ?? (tile.chartId ? autoLetter(chartName(tile.chartId) ?? '') : '–'))
+    el.replaceChildren()
+    if (tile.icon) {
+      const sym = document.createElement('span')
+      sym.innerHTML = SYMBOLS[tile.icon].svg
+      el.append(sym)
+    }
+    if (label.textContent) el.append(label)
   }
 }
