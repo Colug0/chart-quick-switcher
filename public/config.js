@@ -1,5 +1,5 @@
 import { connectPlotterBus } from './bus.js'
-import { autoColor, autoLetter, cleanLabel, MAX_LABEL, normalizeConfig } from './logic.js'
+import { autoColor, autoLetter, cleanLabel, graphemes, MAX_LABEL, normalizeConfig } from './logic.js'
 import { SYMBOL_IDS, SYMBOLS } from './symbols.js'
 
 const form = document.getElementById('form')
@@ -42,7 +42,11 @@ form.addEventListener('change', (e) => {
 form.addEventListener('input', (e) => {
   const t = e.target
   if (t.dataset.field !== 'letter') return
-  config.tiles[t.dataset.i].letter = cleanLabel(t.value)
+  const label = cleanLabel(t.value)
+  config.tiles[t.dataset.i].letter = label
+  // Cut what will not be saved, so the field shows what reopening will show.
+  // Only a cut: trimming here would swallow a space typed between letters.
+  if (graphemes(t.value.trim()).length > MAX_LABEL) t.value = label ?? ''
   save(false)
 })
 
@@ -99,7 +103,6 @@ function render() {
 
       const letter = document.createElement('input')
       letter.type = 'text'
-      letter.maxLength = MAX_LABEL * 2
       letter.dataset.field = 'letter'
       letter.dataset.i = String(i)
       letter.value = tile.letter ?? ''

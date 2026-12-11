@@ -10,10 +10,17 @@ export const MAX_AREAS = 4
 export const MAX_LABEL = 4
 export const PALETTE = ['#1e88e5', '#e53935', '#43a047', '#fb8c00']
 
+const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null
+
+/** The characters as the user sees them: "é" from e and a combining accent is one. */
+export function graphemes(text) {
+  return segmenter ? Array.from(segmenter.segment(text), (s) => s.segment) : [...text]
+}
+
 /** At most MAX_LABEL characters, counted as the user sees them. */
 export function cleanLabel(value) {
   if (typeof value !== 'string') return null
-  const chars = [...value.trim()].slice(0, MAX_LABEL).join('')
+  const chars = graphemes(value.trim()).slice(0, MAX_LABEL).join('')
   return chars || null
 }
 

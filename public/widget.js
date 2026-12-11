@@ -1,5 +1,5 @@
 import { connectPlotterBus } from './bus.js'
-import { describeTiles, normalizeConfig, planTap } from './logic.js'
+import { describeTiles, graphemes, normalizeConfig, planTap } from './logic.js'
 import { SYMBOLS } from './symbols.js'
 
 const LONG_PRESS_MS = 600
@@ -68,7 +68,7 @@ function render() {
           if (t.letter) b.append(labelSpan(t.letter))
         } else {
           b.append(labelSpan(t.letter))
-          b.classList.toggle('long', [...t.letter].length > 2)
+          b.classList.toggle('long', graphemes(t.letter).length > 2)
         }
         b.classList.toggle('active', t.active)
         b.classList.toggle('missing', t.missing)

@@ -45,6 +45,11 @@ describe('normalizeConfig', () => {
     expect(normalizeConfig({ tiles: [{ letter: 'Öl⚓ab' }] }).tiles[0].letter).toBe('Öl⚓a')
   })
 
+  it('counts a letter with a combining accent as one character', () => {
+    const e = 'é'
+    expect(normalizeConfig({ tiles: [{ letter: e.repeat(5) }] }).tiles[0].letter).toBe(e.repeat(4))
+  })
+
   it('keeps a two-letter label stored before labels grew to four', () => {
     expect(normalizeConfig({ tiles: [{ chartId: 'a', letter: 'Ab' }] }).tiles[0].letter).toBe('Ab')
   })
