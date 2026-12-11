@@ -1,0 +1,95 @@
+:root {
+  color-scheme: light;
+  --card-alpha: 85%;
+  font-family: Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 5px;
+  gap: 5px;
+  display: grid;
+  border-radius: 10px;
+  background: color-mix(in srgb, Canvas var(--card-alpha), transparent);
+}
+
+.card.n1 {
+  grid-template: 1fr / 1fr;
+}
+.card.n2 {
+  grid-template: 1fr / 1fr 1fr;
+}
+.card.n4 {
+  grid-template: 1fr 1fr / 1fr 1fr;
+}
+
+.tile {
+  --c: #1e88e5;
+  min-width: 0;
+  min-height: 0;
+  border: 3px solid var(--c);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--c);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+.card.n1 .tile {
+  font-size: 52px;
+}
+.card.n2 .tile {
+  font-size: 32px;
+}
+.card.n4 .tile {
+  font-size: 24px;
+}
+
+.tile.active {
+  background: var(--c);
+  color: #fff;
+}
+
+.tile.empty,
+.tile.missing {
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.tile.empty {
+  font-size: 12px !important;
+  font-weight: 500;
+  color: CanvasText;
+  border-color: GrayText;
+}
+
+.tile:focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 1px;
+}
+
+.message {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 12px;
+  color: CanvasText;
+}

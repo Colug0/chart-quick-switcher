@@ -1,0 +1,55 @@
+# CodeRabbit for chart-quick-switcher. Schema: https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+
+reviews:
+  profile: assertive
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+    # release-please only bumps the version and changelog of reviewed changes.
+    ignore_title_keywords:
+      - "chore: release"
+      - "[skip review]"
+      - "WIP"
+    ignore_usernames:
+      - "dependabot[bot]"
+      - "github-actions[bot]"
+
+  path_filters:
+    - "!dist/**"
+    - "!node_modules/**"
+    - "!package-lock.json"
+    - "!**/*.tgz"
+
+  high_level_summary_instructions: |
+    Write summaries in present tense. Describe what the code does, not what it
+    did. Skip filler like "This PR"; go straight to the change.
+
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        ## Scope
+
+        A Signal K server plugin that registers a Plotter Extensions manifest
+        and serves a widget and its configuration panel to Freeboard-SK. The
+        browser code in public/ is plain JavaScript modules without a bundler,
+        talking to the host over the plotterExt/1 postMessage bus. The switching
+        rules live in public/logic.js and are unit-tested with vitest; the
+        pages are tested by hand on a Signal K test server.
+
+        ## Invariants (AGENTS.md)
+
+        - Instance state keys (areas, mode, select, tiles, restore) are stored
+          by users; changing their shape needs a migration in normalizeConfig.
+        - Areas show the real chart state from chart.list and chart.** events.
+        - Exclusive mode keeps only the charts of active areas; tapping the last
+          active area off restores the charts remembered in `restore`.
+        - Show before hide when switching charts.
+        - Assets are served outside /plugins and only by plain file name.
+
+        ## Never in the repository
+
+        Flag host names, IP addresses (192.168.x.x), *.local names, tokens,
+        keys, Wi-Fi credentials or vessel identifiers (MMSI) in code, tests,
+        docs or commit messages.

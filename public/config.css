@@ -1,0 +1,82 @@
+:root {
+  color-scheme: light;
+  font-family: Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+}
+
+body {
+  margin: 0;
+  padding: 12px;
+  background: Canvas;
+  color: CanvasText;
+}
+
+fieldset {
+  border: 1px solid color-mix(in srgb, CanvasText 25%, transparent);
+  border-radius: 6px;
+  margin: 0 0 10px;
+  padding: 6px 10px 8px;
+}
+
+legend {
+  font-weight: 500;
+  padding: 0 4px;
+}
+
+fieldset > label {
+  margin-right: 14px;
+  white-space: nowrap;
+}
+
+.hint {
+  margin: 4px 0 0;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.tile-row {
+  display: grid;
+  grid-template-columns: 2.2em 1fr 3.2em 2.6em auto;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.preview {
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+}
+
+select,
+input[type='text'] {
+  min-width: 0;
+  font: inherit;
+  padding: 4px;
+}
+
+input[type='text'] {
+  text-align: center;
+  text-transform: uppercase;
+}
+
+input[type='color'] {
+  width: 2.6em;
+  height: 2em;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+button {
+  font: inherit;
+  padding: 4px 10px;
+}
+
+.actions {
+  text-align: right;
+}

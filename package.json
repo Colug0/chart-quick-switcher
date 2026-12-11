@@ -1,0 +1,51 @@
+{
+  "name": "chart-quick-switcher",
+  "version": "0.0.0",
+  "description": "Freeboard-SK widget: switch charts with one tap",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "public"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "signalk-node-server-plugin",
+    "signalk-category-plotter-extensions",
+    "signalk-category-chart-plotters",
+    "freeboard-sk",
+    "charts",
+    "widget"
+  ],
+  "author": "Thomas Christoffel",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Colug0/chart-quick-switcher.git"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@signalk/server-api": "^2.38.0",
+    "@types/node": "^24.19.5",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "signalk": {
+    "displayName": "Chart Quick Switcher",
+    "recommends": [
+      "@signalk/freeboard-sk"
+    ]
+  },
+  "homepage": "https://github.com/Colug0/chart-quick-switcher#readme",
+  "bugs": {
+    "url": "https://github.com/Colug0/chart-quick-switcher/issues"
+  }
+}

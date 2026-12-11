@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chart Quick Switcher</title>
+    <link rel="stylesheet" href="config.css" />
+  </head>
+  <body>
+    <form id="form" autocomplete="off">
+      <fieldset>
+        <legend>Areas</legend>
+        <label><input type="radio" name="areas" value="1" /> 1</label>
+        <label><input type="radio" name="areas" value="2" /> 2</label>
+        <label><input type="radio" name="areas" value="4" /> 4</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Other charts</legend>
+        <label><input type="radio" name="mode" value="add" /> Leave on</label>
+        <label><input type="radio" name="mode" value="exclusive" /> Turn off</label>
+        <p class="hint">Turn off: only the charts of active areas stay on.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Areas active</legend>
+        <label><input type="radio" name="select" value="one" /> One at a time</label>
+        <label><input type="radio" name="select" value="many" /> Several</label>
+        <p class="hint">Tapping the last active area off brings back the charts from before.</p>
+      </fieldset>
+
+      <div id="tiles"></div>
+      <p id="status" class="hint" role="status"></p>
+      <div class="actions"><button type="button" id="close">Close</button></div>
+    </form>
+    <script type="module" src="config.js"></script>
+  </body>
+</html>
