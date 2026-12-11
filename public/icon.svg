@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Chart Quick Switcher">
+  <rect x="4" y="4" width="40" height="40" rx="8" fill="#1565c0"/>
+  <rect x="8" y="8" width="15" height="15" rx="3" fill="#fff"/>
+  <g fill="#fff" fill-opacity=".35">
+    <rect x="25" y="8" width="15" height="15" rx="3"/>
+    <rect x="8" y="25" width="15" height="15" rx="3"/>
+    <rect x="25" y="25" width="15" height="15" rx="3"/>
+  </g>
+  <path d="M10.5 12.5l3-1.5 3 1.5 3-1.5v8l-3 1.5-3-1.5-3 1.5zM13.5 11v8M16.5 12.5v8" fill="none" stroke="#1565c0" stroke-width="1.4" stroke-linejoin="round"/>
+  <g transform="rotate(-45 32.5 32.5)" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round">
+    <rect x="31" y="30.5" width="3" height="4" rx=".5"/>
+    <rect x="26.5" y="31" width="3.5" height="3"/>
+    <rect x="35" y="31" width="3.5" height="3"/>
+  </g>
+  <circle cx="24" cy="24" r="7.2" fill="#1565c0"/>
+  <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20.3 22.8a4 4 0 0 1 6.9-1.9M27.6 18.6v2.5h-2.5"/>
+    <path d="M27.7 25.2a4 4 0 0 1-6.9 1.9M20.4 29.4v-2.5h2.5"/>
+  </g>
+</svg>
